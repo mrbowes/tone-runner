@@ -39,7 +39,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #menu{gap:5px}#menu button{padding:5px 9px}#menu p{margin:0}
 @media (max-height:450px){h1{font-size:min(4.2vw,7vh)}#pv{width:48px;height:60px}#nm{padding:3px 8px}#menu button{padding:3px 8px}}
 @media (orientation:portrait){
-#menu,#lb,#rg,#how{position:fixed;inset:0;z-index:60;background:#050914;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));gap:14px;font-size:max(12px,3.4vw)}
+#menu,#lb,#rg,#how,#sn{position:fixed;inset:0;z-index:60;background:#050914;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));gap:14px;font-size:max(12px,3.4vw)}
 #menu h1,#lb h1,#rg h1{font-size:max(22px,8vw)}
 #menu button,#lb button,#rg button{padding:9px 12px}
 #nm{padding:9px 10px}
@@ -60,6 +60,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #pv{width:48px;height:60px}
 @media (orientation:portrait){#menu .pn{gap:12px;padding:6px 0;width:min(100%,520px)}#act{flex-direction:column;gap:10px}#menu #go{padding:14px 56px}#pv{width:60px;height:75px}}
 @media (max-height:450px){#menu .pn{gap:4px;padding:0}#pv{width:40px;height:50px}#ph{display:none}.tgi small{display:none}#menu #go{padding:6px 22px}}
+#menu #snb{position:absolute;top:10px;right:10px;padding:6px;border-width:2px;background:none}#icG{width:20px}#sg{display:flex;flex-direction:column;gap:6px;width:min(32em,100%);text-align:left;font-size:.85em}#sg h2{margin:8px 0 2px;font-size:1em;color:var(--yel);text-align:center}.sr{display:grid;grid-template-columns:10em 1fr;gap:8px;align-items:center}.sr small{opacity:.6}.sr input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:#00e5ff}.sr select{font-size:16px;font-family:inherit;color:var(--ink);background:#12263a;border:3px solid var(--cyan);padding:4px}
 .ic{width:33px;height:auto;image-rendering:pixelated;flex:none}#icF{width:36px}#icB{width:30px}#icO{width:30px}#tg p.mi{filter:none}.ic.mi{filter:drop-shadow(0 0 3px #00e5ff)}
 /* iOS zooms the page when a focused input has a font size under 16px */
 #menu #nm{font-size:16px;width:14.5em;max-width:calc(100vw - 120px)}
@@ -69,6 +70,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <canvas id="c" width="320" height="200"></canvas>
 <div id="menu" class="ov">
 <h1>VOX RUNNER</h1>
+<button id="snb" title="Sound settings" aria-label="Sound settings"><canvas class="ic" id="icG" width="9" height="8"></canvas></button>
 <div class="pn">
 <p id="vh">Pick your vocal range. <button id="rgb" title="Find your range" aria-label="Not sure? Let's find your range!">Not sure? Let's find your range!</button></p>
 <div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div>
@@ -84,11 +86,14 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.40</div>
+<p id="err"></p><div id="ver">v0.41</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
 <p id="rgx"></p><div class="row"><button class="go hide" id="rgnx">Next</button><button class="go" id="rgk">Start</button><button id="rgu" class="hide">Use it</button><button id="rgc">Close</button></div></div>
+<div id="sn" class="ov hide"><h1>SOUND</h1><div id="sg"></div>
+<div class="row"><button id="sv">Hear voice</button><button id="st">Hear tone</button></div>
+<div class="row"><button id="sr">Reset</button><button class="go" id="sd">Done</button></div></div>
 <div id="how" class="ov hide"><h1>HOW TO PLAY</h1>
 <div id="hw"><p>Hum, sing, or yodel the notes prompted to help your runner clear the barriers.</p>
 <p><b>Sing loud, sing proud!</b></p></div>
@@ -106,7 +111,7 @@ const HOLD=.125;/* seconds a note must be held to register */
 const DIFF={easy:{max:3,n:3,sp:1.9},medium:{max:5,n:4,sp:1.7},hard:{max:7,n:6,sp:1.5}};
 const SPD=60,RX=60,GY=140,TOL=.5,FAST=2; /* FAST = speed multiplier for Fast mode: tune here */
 const S={voice:'baritone',diff:'easy',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null,music:'on',bloody:'off',opera:(()=>{try{return localStorage.getItem('pr.opera')==='on'?'on':'off'}catch(e){return'off'}})(),fast:(()=>{try{return localStorage.getItem('pr.fast')==='on'?'on':'off'}catch(e){return'off'}})(),score:0,base:0,lvScore:0,retries:0,pop:null};
-let ac,an,buf,OUT;
+let ac,an,buf,OUT,REV;
 const $=id=>document.getElementById(id);
 const fq=m=>440*2**((m-69)/12);
 const nn=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
@@ -129,13 +134,14 @@ async function connectMic(){
 }
 function buildOut(){
   OUT=ac.createGain();OUT.gain.value=2.2;const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=10;c.ratio.value=8;c.attack.value=.003;c.release.value=.15;OUT.connect(c);c.connect(ac.destination);
+  REV=ac.createConvolver();const len=ac.sampleRate*2.2|0,ib=ac.createBuffer(2,len,ac.sampleRate);for(let ch=0;ch<2;ch++){const d=ib.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}REV.buffer=ib;const rg=ac.createGain();rg.gain.value=.8;REV.connect(rg);rg.connect(OUT);
 }
 async function initAudio(){
-  if(ac)return;
-  ac=new(window.AudioContext||window.webkitAudioContext)();
-  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
-  buildOut();
-  try{await connectMic()}catch(e){ac.close();ac=null;an0=an=mg=null;MS=msrc=null;throw e}
+  if(ac&&an)return;
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();
+    try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+    buildOut()}
+  try{await connectMic()}catch(e){an0=an=mg=null;MS=msrc=null;throw e}
 }
 /* iOS suspends/interrupts audio and kills the mic when the app is backgrounded.
    Resume if possible (with a timeout, since resume() can hang); otherwise rebuild the whole audio graph. */
@@ -147,8 +153,8 @@ async function rebuildAudio(){
   NB=null;MU.out=null;clearInterval(MU.timer);
   ac=new(window.AudioContext||window.webkitAudioContext)();
   try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
-  buildOut();an0=an=mg=null;MS=msrc=null;
-  await connectMic();
+  const hadMic=!!an;buildOut();an0=an=mg=null;MS=msrc=null;
+  if(hadMic)await connectMic();
   try{old&&old.close()}catch(e){}
   needRebuild=false;
 }
@@ -179,28 +185,49 @@ function tone(f,d,type,v){
 }
 const DEG=['do','re','mi','fa','sol','la','ti'];
 const VOW={o:[500,880,2600],e:[560,1850,2600],i:[300,2250,3000],a:[800,1250,2600]},SYL={do:'d,o',re:'r,e',mi:'m,i',fa:'f,a',sol:'s,o,l',la:'l,a',ti:'t,i'},LOC={d:[250,1700],r:[420,1300],m:[250,1000],l:[380,1050]},VK=5.5;
-/* formant "robot opera singer": sawtooth + vibrato through vowel formant filters, with consonant noise/glides */
+const SDEF={vib:.5,bri:.5,brt:.12,con:.6,shp:0,cho:.5,rev:.3,vol:.5,inst:'triangle',tvol:.5};
+const SND=Object.assign({},SDEF,(()=>{try{return JSON.parse(localStorage.getItem('pr.snd'))||{}}catch(e){return{}}})());
+function sndSave(){try{localStorage.setItem('pr.snd',JSON.stringify(SND))}catch(e){}}
+/* formant "robot opera singer": detuned sawtooth voices + vibrato (+breath) through vowel formant filters,
+   consonant noise/glides, optional hall reverb. Every parameter is adjustable in the Sound panel. */
 function sing(f,d,key,v){
   if(!ac)return;const sp=(SYL[key]||'').split(',');if(sp.length<2)return tone(f,d,'triangle',v);
-  const c=sp[0],vw=VOW[sp[1]],end=sp[2],t=ac.currentTime,F=[Math.min(1000,Math.max(vw[0],f*1.05)),vw[1],vw[2]],Q=[7,10,14],G=[1,.55,.3],loc=LOC[c];
-  const src=ac.createOscillator();src.type='sawtooth';src.frequency.value=f;
-  const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=5.6;lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(0,t+.15);lg.gain.linearRampToValueAtTime(f*.009,t+Math.max(.3,d*.6));lfo.connect(lg);lg.connect(src.frequency);
-  const amp=ac.createGain(),pk=v*VK*Math.min(1.4,Math.sqrt(220/f)),vs={s:.09,f:.07,t:.03}[c]||0;
+  const c=sp[0],vw=VOW[sp[1]],end=sp[2],t=ac.currentTime,k=1+SND.shp*.2,
+    F=[Math.min(1100,Math.max(vw[0]*k,f*1.05)),vw[1]*k,vw[2]*k],Q=[7,10,14],G=[1,.55*(.4+SND.bri*1.2),.3*(.2+SND.bri*1.6)],loc=LOC[c],
+    nv=1+Math.round(SND.cho*2),cs=SND.con/.6,stop=t+d+.06;
+  const bus=ac.createGain();
+  for(let i=0;i<nv;i++){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=nv>1?(i-(nv-1)/2)*(10+SND.cho*14):0;
+    const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=5.3+i*.35;lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(0,t+.15);lg.gain.linearRampToValueAtTime(f*.018*SND.vib,t+Math.max(.3,d*.6));
+    lfo.connect(lg);lg.connect(o.frequency);o.connect(bus);o.start(t+i*.011);lfo.start(t);o.stop(stop);lfo.stop(stop)}
+  if(SND.brt>.01){const n=ac.createBufferSource(),ng=ac.createGain();n.buffer=noise();n.loop=true;ng.gain.value=SND.brt*.8;n.connect(ng);ng.connect(bus);n.start(t);n.stop(stop)}
+  const amp=ac.createGain(),pk=v*VK*2*SND.vol*Math.min(1.4,Math.sqrt(220/f))/Math.sqrt(nv),vs={s:.09,f:.07,t:.03}[c]||0;
   amp.gain.setValueAtTime(0,t);
-  if(loc){amp.gain.linearRampToValueAtTime(pk*.35,t+.02);amp.gain.linearRampToValueAtTime(pk,t+.09)}else{amp.gain.setValueAtTime(0,t+vs);amp.gain.linearRampToValueAtTime(pk,t+vs+.04)}
+  if(loc){amp.gain.linearRampToValueAtTime(pk*(.7-.6*SND.con),t+.02);amp.gain.linearRampToValueAtTime(pk,t+.09)}else{amp.gain.setValueAtTime(0,t+vs);amp.gain.linearRampToValueAtTime(pk,t+vs+.04)}
   amp.gain.setValueAtTime(pk,t+d-.1);amp.gain.linearRampToValueAtTime(0,t+d);
   F.forEach((fr,i)=>{const b=ac.createBiquadFilter();b.type='bandpass';b.Q.value=Q[i];b.frequency.value=fr;
     if(loc&&i<2){b.frequency.setValueAtTime(loc[i],t);b.frequency.linearRampToValueAtTime(fr,t+.1)}
     if(end&&i<2){b.frequency.setValueAtTime(fr,t+d-.2);b.frequency.linearRampToValueAtTime(LOC[end][i],t+d-.04)}
-    const g=ac.createGain();g.gain.value=G[i];src.connect(b);b.connect(g);g.connect(amp)});
-  amp.connect(OUT);
-  const nz=(hp,dur,vol)=>{const n=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise();n.loop=true;h.type='highpass';h.frequency.value=hp;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(h);h.connect(g);g.connect(OUT);n.start(t);n.stop(t+dur+.02)};
+    const g=ac.createGain();g.gain.value=G[i];bus.connect(b);b.connect(g);g.connect(amp)});
+  amp.connect(OUT);if(SND.rev>.01&&REV){const w=ac.createGain();w.gain.value=SND.rev*1.2;amp.connect(w);w.connect(REV)}
+  const nz=(hp,dur,vol)=>{const n=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise();n.loop=true;h.type='highpass';h.frequency.value=hp;g.gain.setValueAtTime(vol*cs,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(h);h.connect(g);g.connect(OUT);n.start(t);n.stop(t+dur+.02)};
   if(c==='d')nz(1800,.03,v*.9);else if(c==='t')nz(3500,.05,v*.7);else if(c==='f')nz(3000,.1,v*.45);else if(c==='s')nz(5000,.11,v*.5);
-  src.start(t);lfo.start(t);src.stop(t+d+.05);lfo.stop(t+d+.05);
+}
+/* plain prompt tone in a selectable instrument */
+function inst(f,d,v){
+  const ty=SND.inst;v*=2*SND.tvol;
+  if(ty==='triangle'||ty==='sine'||ty==='square')return tone(f,d,ty,ty==='square'?v*.5:v);
+  if(!ac)return;const t=ac.currentTime,P={organ:[[1,1],[2,.5],[3,.3],[4,.2]],flute:[[1,1],[2,.15],[3,.06]],bell:[[1,1],[2.76,.5],[5.4,.3],[8.93,.15]]}[ty]||[[1,1]],tot=P.reduce((a,x)=>a+x[1],0),g=ac.createGain();
+  if(ty==='bell'){g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+Math.max(d*2,1))}
+  else{const at=ty==='flute'?.07:.02;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.setValueAtTime(v,t+d-.08);g.gain.linearRampToValueAtTime(0,t+d)}
+  P.forEach(([r,a])=>{const o=ac.createOscillator(),pg=ac.createGain();o.type='sine';o.frequency.value=f*r;pg.gain.value=a/tot;
+    if(ty==='flute'&&r===1){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.007,t+.35);l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+d+.1)}
+    o.connect(pg);pg.connect(g);o.start(t);o.stop(t+Math.max(d*2,1)+.05)});
+  if(ty==='flute'){const n=ac.createBufferSource(),h=ac.createBiquadFilter(),ng=ac.createGain();n.buffer=noise();n.loop=true;h.type='bandpass';h.frequency.value=f*2;h.Q.value=2;ng.gain.value=.25;n.connect(h);h.connect(ng);ng.connect(g);n.start(t);n.stop(t+d)}
+  g.connect(OUT);
 }
 const LY={s:'',t:0,d:0};
 function syl(sem){const L=S.lv;if(!L)return'';const i=SC[L.mode].indexOf(((sem%12)+12)%12);return i<0?'':DEG[i]}
-function vnote(sem,d,type,v){const k=S.opera==='on'?syl(sem):'';if(k){LY.s=k.toUpperCase();LY.t=performance.now();LY.d=d*1000;sing(fq(S.lv.root+sem),d,k,v)}else tone(fq(S.lv.root+sem),d,type,v)}
+function vnote(sem,d,type,v){const k=S.opera==='on'?syl(sem):'';if(k){LY.s=k.toUpperCase();LY.t=performance.now();LY.d=d*1000;sing(fq(S.lv.root+sem),d,k,v)}else inst(fq(S.lv.root+sem),d,v)}
 function detect(b,sr){
   let r=0;for(let i=0;i<1024;i++)r+=b[i]*b[i];if(Math.sqrt(r/1024)<Math.max(.012,.25*lvlPre*mg.gain.value))return 0;
   const lo=Math.floor(sr/1150),hi=Math.floor(sr/65),c=new Float32Array(hi+2);let g=0;
@@ -793,6 +820,7 @@ const ICONS={
  icM:{c:{'#':'#00e5ff','w':'#e8ffff','s':'#0090a8'},r:['....####..','....#ww##.','....#.s.##','....#...s#','....#.....','....#.....','..###.....','.#####....','.#www#....','..###.....']},
  icF:{c:{'#':'#ff8a3d','@':'#ffd319'},r:['#.....@.....','##....@@....','###...@@@...','####..@@@@..','#####.@@@@@.','#####.@@@@@.','####..@@@@..','###...@@@...','##....@@....','#.....@.....']},
  icO:{c:{'#':'#ffd319','e':'#7a2a8a','m':'#c2185b'},r:['.#######.','#########','#ee###ee#','#ee###ee#','#########','#m#####m#','##mmmmm##','.#######.','..#####..','...###...']},
+ icG:{c:{'#':'#00e5ff'},r:['...###...','.#.###.#.','.#######.','###...###','###...###','.#######.','.#.###.#.','...###...']},
  icB:{c:{'r':'#e0102a','w':'#ff9aa8','d':'#8a0b14'},r:['....r....','....r....','...rrr...','...rrr...','..rrrrr..','.rrwrrrr.','.rwrrrrr.','.rrrrrrd.','..rrrrd..','...ddd...']}
 };
 for(const id in ICONS){const c=$(id),x=c.getContext('2d'),I=ICONS[id];I.r.forEach((row,j)=>{for(let i=0;i<row.length;i++){const k=I.c[row[i]];if(k){x.fillStyle=k;x.fillRect(i,j,1,1)}}})}
@@ -841,6 +869,29 @@ async function rgStart(){
   try{await initAudio();if(ac.state!=='running')await tmo(ac.resume().catch(()=>{}),700)}catch(e){$('rgx').textContent='Mic error ('+(e&&e.name||'unknown')+'). Allow the mic and try again.';return}
   RG.step=0;RG.res=[];RG.done=false;RG.wait=false;$('rgu').classList.add('hide');$('rgk').textContent='Restart';rgShow();clearInterval(RG.tm);RG.tm=setInterval(rgTick,30);
 }
+/* Sound panel */
+(function(){
+  const SL=[['h','Do-Re-Mi voice'],['vib','Vibrato'],['bri','Brightness'],['brt','Breathiness'],['con','Consonants'],['shp','Vowel shape','deep','light',-1],['cho','Choir'],['rev','Reverb'],['vol','Voice volume'],['h','Plain tone'],['sel'],['tvol','Tone volume']],box=$('sg'),ctl={};
+  SL.forEach(r=>{
+    if(r[0]==='h'){const h=document.createElement('h2');h.textContent=r[1];box.appendChild(h);return}
+    const row=document.createElement('label');row.className='sr';
+    if(r[0]==='sel'){row.innerHTML='<span>Instrument</span>';const se=document.createElement('select');[['triangle','Soft (default)'],['sine','Pure'],['square','Retro'],['flute','Flute'],['organ','Organ'],['bell','Bell']].forEach(o=>{const op=document.createElement('option');op.value=o[0];op.textContent=o[1];se.appendChild(op)});
+      se.onchange=()=>{SND.inst=se.value;sndSave()};ctl.inst=se;row.appendChild(se)}
+    else{const sp=document.createElement('span');sp.textContent=r[1];const inp=document.createElement('input');inp.type='range';inp.min=r[4]===-1?-1:0;inp.max=1;inp.step=.05;
+      inp.oninput=()=>{SND[r[0]]=+inp.value;sndSave()};ctl[r[0]]=inp;row.appendChild(sp);row.appendChild(inp)}
+    box.appendChild(row)});
+  const sync=()=>{for(const k in ctl)ctl[k].value=SND[k]};sync();
+  const base=()=>{const m=VOICES[S.voice]||VOICES.baritone;return m.lo+19};
+  const prev=async kind=>{try{await initAudio()}catch(e){}
+    if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();buildOut()}
+    if(ac.state!=='running')await tmo(ac.resume().catch(()=>{}),700);
+    const sc=[0,2,4,5,7,9,11,12],nm=['do','re','mi','fa','sol','la','ti','do'];
+    sc.forEach((st,i)=>setTimeout(()=>{const f=fq(base()+st);kind==='v'?sing(f,.42,nm[i],.3):inst(f,.42,.3)},i*480))};
+  $('snb').onclick=()=>{sync();$('menu').classList.add('hide');$('sn').classList.remove('hide')};
+  $('sd').onclick=()=>{$('sn').classList.add('hide');$('menu').classList.remove('hide')};
+  $('sr').onclick=()=>{Object.assign(SND,SDEF);sndSave();sync()};
+  $('sv').onclick=()=>prev('v');$('st').onclick=()=>prev('t');
+})();
 $('rgb').onclick=()=>{$('menu').classList.add('hide');$('rg').classList.remove('hide');RG.step=0;$('rgh').textContent='What\'s my range?';$('rgp').innerHTML='Let us find your voice type the scientific way.<br>You will say "POOOO" three times: normal, deep, and high.';$('rgk').textContent='Start';$('rgu').classList.add('hide');$('rgx').textContent='';rgBar(0);$('rgn').textContent=' '};
 $('rgk').onclick=rgStart;
 $('rgc').onclick=()=>{$('rgnx').classList.add('hide');clearInterval(RG.tm);RG.tm=null;RG.done=true;$('rg').classList.add('hide');$('menu').classList.remove('hide')};
