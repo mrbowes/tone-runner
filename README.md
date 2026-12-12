@@ -31,7 +31,7 @@ Every level picks a random 80s-flavored environment, never the same one twice in
 
 Turn **Overkill** on in the settings and a miss makes the runner explode into a shower of gibs that soaks the sides of the screen. It is off by default.
 
-Turn **Opera** on for a Grand Opera house setting and a robot opera singer: the root note and the melody prompts are sung as solfege words (Do, Re, Mi, Fa, Sol, La, Ti), and the lyric is shown on screen. It uses the same leaderboards as normal play.
+Turn **Do-Re-Mi** on for a robot opera singer: the root note and the melody prompts are sung as solfege words (Do, Re, Mi, Fa, Sol, La, Ti), and the lyric is shown on screen. (The Grand Opera house is one of the random level backgrounds.) It uses the same leaderboards as normal play.
 
 ### Scoring
 
