@@ -86,7 +86,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.44</div>
+<p id="err"></p><div id="ver">v0.45</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -871,8 +871,8 @@ async function rgStart(){
 (function(){
   const SL=[['pick'],['h','Do-Re-Mi voice'],['vib','Vibrato'],['bri','Brightness'],['brt','Breathiness'],['con','Consonants'],['shp','Vowel shape','deep','light',-1],['cho','Choir'],['rev','Reverb'],['vol','Voice volume'],['h','Plain tone'],['sel'],['tvol','Tone volume']],box=$('sg'),ctl={};
   SL.forEach(r=>{
-    if(r[0]==='pick'){const w=document.createElement('div');w.className='row';w.id='pk';[['on','Do-Re-Mi'],['off','Tone']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.opera=o[0];try{localStorage.setItem('pr.sing',o[0]==='on'?'sung':'tone')}catch(e){}sync()};w.appendChild(bt)});
-      const h=document.createElement('h2');h.textContent='Prompt sound';box.appendChild(h);box.appendChild(w);return}
+    if(r[0]==='pick'){const w=document.createElement('div');w.className='row';w.id='pk';[['on','Do-Re-Mi Voices'],['off','Pure Tones']].forEach(o=>{const bt=document.createElement('button');bt.textContent=o[1];bt.dataset.o=o[0];bt.onclick=()=>{S.opera=o[0];try{localStorage.setItem('pr.sing',o[0]==='on'?'sung':'tone')}catch(e){}sync()};w.appendChild(bt)});
+      const h=document.createElement('h2');h.textContent='Sound Style';box.appendChild(h);box.appendChild(w);return}
     if(r[0]==='h'){const h=document.createElement('h2');h.textContent=r[1];box.appendChild(h);return}
     const row=document.createElement('label');row.className='sr';
     if(r[0]==='sel'){row.innerHTML='<span>Instrument</span>';const se=document.createElement('select');[['triangle','Soft (default)'],['sine','Pure'],['square','Retro'],['flute','Flute'],['organ','Organ'],['bell','Bell']].forEach(o=>{const op=document.createElement('option');op.value=o[0];op.textContent=o[1];se.appendChild(op)});
